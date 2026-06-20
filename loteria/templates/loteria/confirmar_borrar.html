@@ -1,0 +1,32 @@
+{% extends "loteria/base.html" %}
+
+{% block title %}Borrar resultado{% endblock %}
+
+{% block content %}
+<section class="heading heading--compact">
+    <div>
+        <p class="eyebrow">Confirmacion</p>
+        <h1>Borrar numero de loteria</h1>
+        <p class="heading__text">Esta accion elimina el resultado del historial y no se puede deshacer desde la interfaz.</p>
+    </div>
+</section>
+
+<section class="surface surface--narrow">
+    <div class="delete-summary">
+        <span class="summary__label">Resultado seleccionado</span>
+        <strong>{{ registro.nombre_sorteo }} - {{ registro.numero }}</strong>
+        <p>Fecha del sorteo: {{ registro.fecha_sorteo|date:"d/m/Y" }}</p>
+        {% if registro.serie %}
+            <p>Serie: {{ registro.serie }}</p>
+        {% endif %}
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button class="button button--danger-solid" type="submit">Confirmar borrado</button>
+            <a class="button" href="{% url 'loteria:listar' %}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

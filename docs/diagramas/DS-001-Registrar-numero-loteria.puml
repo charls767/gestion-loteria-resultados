@@ -1,0 +1,81 @@
+@startuml DS_001_Registrar_Numero_Loteria
+
+title Diagrama de Secuencia - CU-001: Registrar numero de loteria
+
+skinparam backgroundColor transparent
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam participant {
+  BackgroundColor #E6F1FB
+  BorderColor #185FA5
+  FontColor #042C53
+}
+skinparam actor {
+  BackgroundColor #EEEDFE
+  BorderColor #3C3489
+  FontColor #26215C
+}
+
+actor "Administrador" as Admin
+boundary "UI Formulario\nRegistro" as UI
+control "registrar_numero\n(View)" as View
+control "RegistroLoteriaForm" as Form
+entity "RegistroLoteria\n(Model)" as Model
+database "SQLite\nBase de datos" as DB
+
+== Acceso al formulario ==
+
+Admin -> UI : seleccionar "Registrar"
+UI -> View : GET /loteria/registrar/
+activate View
+View -> Form : RegistroLoteriaForm()
+Form --> View : formulario vacio
+View --> UI : render formulario.html
+deactivate View
+UI --> Admin : mostrar formulario
+
+== Envio del resultado ==
+
+Admin -> UI : diligenciar datos y guardar
+UI -> View : POST /loteria/registrar/ {sorteo, numero, serie, fecha}
+activate View
+View -> Form : RegistroLoteriaForm(request.POST)
+activate Form
+Form -> Form : validar requeridos, formato y normalizacion
+
+alt FA-1/FA-2: datos incompletos o invalidos
+    Form --> View : is_valid() = false + errores
+    deactivate Form
+    View --> UI : render formulario con errores
+    UI --> Admin : mostrar mensajes de validacion
+else Datos validos
+    Form -> Model : consultar duplicado(sorteo, fecha, numero, serie)
+    activate Model
+    Model -> DB : SELECT registro equivalente
+    DB --> Model : existe / no existe
+    Model --> Form : resultado de duplicidad
+    deactivate Model
+
+    alt FA-3: resultado duplicado
+        Form --> View : is_valid() = false + error general
+        deactivate Form
+        View --> UI : render formulario con error
+        UI --> Admin : informar duplicidad
+    else Resultado nuevo
+        Form -> Model : save()
+        activate Model
+        Model -> DB : INSERT RegistroLoteria
+        DB --> Model : registro creado
+        Model --> Form : instancia persistida
+        deactivate Model
+        Form --> View : registro valido
+        deactivate Form
+        View --> UI : redirect /loteria/
+        deactivate View
+        UI --> Admin : mostrar listado y confirmacion
+    end
+end
+
+@enduml

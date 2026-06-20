@@ -1,0 +1,62 @@
+@startuml DS_003_Borrar_Numero_Loteria
+
+title Diagrama de Secuencia - CU-003: Borrar numero de loteria
+
+skinparam backgroundColor transparent
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Administrador" as Admin
+boundary "UI Confirmacion\nBorrado" as UI
+control "borrar_numero\n(View)" as View
+entity "RegistroLoteria\n(Model)" as Model
+database "SQLite\nBase de datos" as DB
+
+== Solicitar confirmacion ==
+
+Admin -> UI : seleccionar "Borrar"
+UI -> View : GET /loteria/{id}/borrar/
+activate View
+View -> Model : get_object_or_404(id)
+activate Model
+Model -> DB : SELECT RegistroLoteria WHERE id = ?
+DB --> Model : registro / sin resultado
+Model --> View : instancia o 404
+deactivate Model
+
+alt FA-1: registro inexistente
+    View --> UI : HTTP 404
+    UI --> Admin : informar recurso no encontrado
+else Registro encontrado
+    View --> UI : render confirmar_borrar.html
+    UI --> Admin : mostrar datos del resultado
+end
+deactivate View
+
+== Confirmar eliminacion ==
+
+Admin -> UI : confirmar borrado
+UI -> View : POST /loteria/{id}/borrar/
+activate View
+View -> Model : get_object_or_404(id)
+Model -> DB : SELECT RegistroLoteria WHERE id = ?
+DB --> Model : registro
+Model --> View : instancia
+View -> Model : delete()
+activate Model
+Model -> DB : DELETE RegistroLoteria WHERE id = ?
+DB --> Model : eliminacion confirmada
+Model --> View : ok
+deactivate Model
+View --> UI : redirect /loteria/
+deactivate View
+UI --> Admin : mostrar listado y confirmacion
+
+== Cancelacion ==
+
+Admin -> UI : seleccionar "Cancelar"
+UI --> Admin : volver al listado sin alterar datos
+
+@enduml

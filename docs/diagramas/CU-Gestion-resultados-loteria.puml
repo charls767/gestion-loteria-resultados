@@ -1,0 +1,45 @@
+@startuml CU_Gestion_Resultados_Loteria
+
+title Diagrama de Casos de Uso - Gestion de Resultados de Loteria
+
+left to right direction
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #0F766E
+  FontColor #172033
+}
+skinparam actor {
+  BackgroundColor #EEF2FF
+  BorderColor #1D4ED8
+  FontColor #172033
+}
+
+actor "Administrador\ndel sistema" as Admin
+
+rectangle "Sistema de Gestion de Resultados de Loteria" {
+  usecase "CU-001\nRegistrar numero\nde loteria" as CU1
+  usecase "CU-002\nActualizar numero\nde loteria" as CU2
+  usecase "CU-003\nBorrar numero\nde loteria" as CU3
+  usecase "CU-004\nListar numeros\nde loteria" as CU4
+  usecase "Validar datos\ndel resultado" as VAL
+  usecase "Verificar duplicidad" as DUP
+  usecase "Confirmar borrado" as CONF
+}
+
+Admin --> CU1
+Admin --> CU2
+Admin --> CU3
+Admin --> CU4
+
+CU1 .> VAL : <<include>>
+CU1 .> DUP : <<include>>
+CU2 .> VAL : <<include>>
+CU2 .> DUP : <<include>>
+CU3 .> CONF : <<include>>
+
+@enduml

@@ -1,0 +1,73 @@
+@startuml DS_002_Actualizar_Numero_Loteria
+
+title Diagrama de Secuencia - CU-002: Actualizar numero de loteria
+
+skinparam backgroundColor transparent
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Administrador" as Admin
+boundary "UI Listado/\nFormulario" as UI
+control "actualizar_numero\n(View)" as View
+control "RegistroLoteriaForm" as Form
+entity "RegistroLoteria\n(Model)" as Model
+database "SQLite\nBase de datos" as DB
+
+== Cargar formulario con datos actuales ==
+
+Admin -> UI : seleccionar "Editar"
+UI -> View : GET /loteria/{id}/actualizar/
+activate View
+View -> Model : get_object_or_404(id)
+activate Model
+Model -> DB : SELECT RegistroLoteria WHERE id = ?
+DB --> Model : registro / sin resultado
+Model --> View : instancia o 404
+deactivate Model
+
+alt FA-1: registro inexistente
+    View --> UI : HTTP 404
+    UI --> Admin : informar recurso no encontrado
+else Registro encontrado
+    View -> Form : RegistroLoteriaForm(instance=registro)
+    Form --> View : formulario precargado
+    View --> UI : render formulario.html
+    UI --> Admin : mostrar datos actuales
+end
+deactivate View
+
+== Guardar cambios ==
+
+Admin -> UI : modificar datos y actualizar
+UI -> View : POST /loteria/{id}/actualizar/ {datos}
+activate View
+View -> Model : get_object_or_404(id)
+Model -> DB : SELECT RegistroLoteria WHERE id = ?
+DB --> Model : registro
+Model --> View : instancia
+View -> Form : RegistroLoteriaForm(request.POST, instance=registro)
+activate Form
+Form -> Form : validar datos y duplicidad excluyendo instancia
+
+alt FA-2/FA-3: datos invalidos o duplicados
+    Form --> View : is_valid() = false + errores
+    deactivate Form
+    View --> UI : render formulario con errores
+    UI --> Admin : mostrar errores
+else Datos validos
+    Form -> Model : save()
+    activate Model
+    Model -> DB : UPDATE RegistroLoteria
+    DB --> Model : cambios confirmados
+    Model --> Form : instancia actualizada
+    deactivate Model
+    Form --> View : registro actualizado
+    deactivate Form
+    View --> UI : redirect /loteria/
+    UI --> Admin : mostrar listado y confirmacion
+end
+deactivate View
+
+@enduml
