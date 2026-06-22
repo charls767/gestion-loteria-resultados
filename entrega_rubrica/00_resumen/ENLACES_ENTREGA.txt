@@ -1,0 +1,8 @@
+﻿Aplicacion desplegada:
+https://caacevedo767.pythonanywhere.com/loteria/
+
+Repositorio local preparado en:
+C:\Users\USER\Desktop\DPPF\gestion_loteria_resultados
+
+Nota:
+El enlace de GitHub debe agregarse cuando se suba el repositorio remoto.

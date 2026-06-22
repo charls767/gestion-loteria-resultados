@@ -1,0 +1,72 @@
+{% extends "loteria/base.html" %}
+
+{% block title %}Listado de resultados{% endblock %}
+
+{% block content %}
+<section class="heading">
+    <div>
+        <p class="eyebrow">Modulo de resultados</p>
+        <h1>Numeros de loteria registrados</h1>
+        <p class="heading__text">
+            Consulta los resultados persistidos, revisa su fecha de sorteo y administra cada registro desde una sola vista.
+        </p>
+    </div>
+    <a class="button button--primary" href="{% url 'loteria:registrar' %}">Nuevo resultado</a>
+</section>
+
+<section class="summary" aria-label="Resumen de registros">
+    <div>
+        <span class="summary__label">Total registros</span>
+        <strong>{{ total_registros }}</strong>
+    </div>
+    <div>
+        <span class="summary__label">Regla clave</span>
+        <strong>Sin duplicados por sorteo, fecha, numero y serie</strong>
+    </div>
+</section>
+
+<section class="surface">
+    {% if registros %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sorteo</th>
+                        <th>Numero</th>
+                        <th>Serie</th>
+                        <th>Fecha</th>
+                        <th>Actualizado</th>
+                        <th class="actions-col">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for registro in registros %}
+                        <tr>
+                            <td>
+                                <strong>{{ registro.nombre_sorteo }}</strong>
+                                {% if registro.observaciones %}
+                                    <span class="muted">{{ registro.observaciones|truncatechars:70 }}</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="number">{{ registro.numero }}</span></td>
+                            <td>{{ registro.serie|default:"-" }}</td>
+                            <td>{{ registro.fecha_sorteo|date:"d/m/Y" }}</td>
+                            <td>{{ registro.actualizado_en|date:"d/m/Y H:i" }}</td>
+                            <td class="actions">
+                                <a class="button button--small" href="{% url 'loteria:actualizar' registro.pk %}">Editar</a>
+                                <a class="button button--small button--danger" href="{% url 'loteria:borrar' registro.pk %}">Borrar</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty">
+            <h2>No hay resultados registrados</h2>
+            <p>Registra el primer numero de loteria para iniciar el historial de resultados.</p>
+            <a class="button button--primary" href="{% url 'loteria:registrar' %}">Registrar numero</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

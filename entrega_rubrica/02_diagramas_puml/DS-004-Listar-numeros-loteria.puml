@@ -1,0 +1,42 @@
+@startuml DS_004_Listar_Numeros_Loteria
+
+title Diagrama de Secuencia - CU-004: Listar numeros de loteria
+
+skinparam backgroundColor transparent
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Administrador" as Admin
+boundary "UI Listado\nResultados" as UI
+control "listar_numeros\n(View)" as View
+entity "RegistroLoteria\n(Model)" as Model
+database "SQLite\nBase de datos" as DB
+
+Admin -> UI : ingresar al modulo
+UI -> View : GET /loteria/
+activate View
+View -> Model : RegistroLoteria.objects.all()
+activate Model
+Model -> DB : SELECT * FROM loteria_registroloteria\nORDER BY fecha_sorteo DESC
+DB --> Model : lista de registros
+Model --> View : QuerySet ordenado
+deactivate Model
+View -> Model : count()
+activate Model
+Model -> DB : SELECT COUNT(*)
+DB --> Model : total
+Model --> View : total_registros
+deactivate Model
+
+alt FA-1: no existen registros
+    View --> UI : render lista.html con estado vacio
+    UI --> Admin : mostrar opcion "Registrar numero"
+else Existen registros
+    View --> UI : render lista.html con tabla y acciones
+    UI --> Admin : mostrar resultados, editar y borrar
+end
+deactivate View
+
+@enduml
